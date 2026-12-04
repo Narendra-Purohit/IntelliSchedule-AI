@@ -1,5 +1,6 @@
 package com.intellischedule.gateway;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -11,15 +12,22 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 @Configuration
 public class SecurityConfig {
 
     private final JwtGatewayFilter jwtGatewayFilter;
+    private final String corsAllowedOrigins;
 
-    public SecurityConfig(JwtGatewayFilter jwtGatewayFilter) {
+    public SecurityConfig(
+            JwtGatewayFilter jwtGatewayFilter,
+            @Value("${CORS_ALLOWED_ORIGINS:}") String corsAllowedOrigins
+    ) {
         this.jwtGatewayFilter = jwtGatewayFilter;
+        this.corsAllowedOrigins = corsAllowedOrigins != null ? corsAllowedOrigins : "";
     }
 
     @Bean
@@ -58,10 +66,14 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOriginPatterns(List.of(
-                "http://localhost:*",
-                "http://127.0.0.1:*"
-        ));
+        List<String> origins = new ArrayList<>(List.of("http://localhost:*", "http://127.0.0.1:*", "https://*.vercel.app"));
+        if (!corsAllowedOrigins.isBlank()) {
+            Arrays.stream(corsAllowedOrigins.split(","))
+                    .map(String::trim)
+                    .filter(s -> !s.isEmpty())
+                    .forEach(origins::add);
+        }
+        config.setAllowedOriginPatterns(origins);
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
         config.setAllowCredentials(true);
