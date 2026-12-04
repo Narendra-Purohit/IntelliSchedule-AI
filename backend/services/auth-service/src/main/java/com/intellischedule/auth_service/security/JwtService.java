@@ -15,7 +15,7 @@ import java.util.Date;
 @Service
 public class JwtService {
 
-    @Value("${jwt.secret:IntelliSchedule-AI-JWT-Secret-Key-2026-Strong-256bit}")
+    @Value("${jwt.secret}")
     private String secretKeyString;
 
     private static final long EXPIRATION_TIME = 1000L * 60 * 60 * 24;
@@ -24,10 +24,12 @@ public class JwtService {
 
     @PostConstruct
     public void init() {
+        if (secretKeyString == null || secretKeyString.isBlank()) {
+            throw new IllegalStateException("JWT_SECRET must be configured");
+        }
         byte[] keyBytes = secretKeyString.getBytes(StandardCharsets.UTF_8);
         if (keyBytes.length < 32) {
-            String padded = String.format("%-32s", secretKeyString).replace(' ', '0');
-            keyBytes = padded.getBytes(StandardCharsets.UTF_8);
+            throw new IllegalStateException("JWT_SECRET must be at least 32 bytes (256 bits)");
         }
         this.secretKey = Keys.hmacShaKeyFor(keyBytes);
     }
@@ -46,6 +48,10 @@ public class JwtService {
 
     public String extractUsername(String token) {
         return extractAllClaims(token).getSubject();
+    }
+
+    public String extractRole(String token) {
+        return extractAllClaims(token).get("role", String.class);
     }
 
     public boolean isTokenValid(String token) {

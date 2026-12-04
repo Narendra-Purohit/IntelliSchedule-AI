@@ -4,6 +4,7 @@ import com.intellischedule.timetable_service.dto.AcademicDocumentIngestionDTO;
 import com.intellischedule.timetable_service.dto.ExtractedSubjectDTO;
 import com.intellischedule.timetable_service.dto.IngestionResultDTO;
 import com.intellischedule.timetable_service.repository.IngestionAuditLogRepository;
+import com.intellischedule.timetable_service.service.impl.AcademicStructureIngestionHelper;
 import com.intellischedule.timetable_service.service.impl.DocumentIngestionServiceImpl;
 import com.intellischedule.timetable_service.service.impl.FacultyIngestionHelper;
 import com.intellischedule.timetable_service.service.impl.SubjectIngestionHelper;
@@ -21,6 +22,7 @@ class DocumentIngestionServiceTest {
 
     private SubjectIngestionHelper subjectHelper;
     private FacultyIngestionHelper facultyHelper;
+    private AcademicStructureIngestionHelper structureHelper;
     private IngestionAuditLogRepository auditRepo;
     private DocumentIngestionServiceImpl service;
 
@@ -28,8 +30,9 @@ class DocumentIngestionServiceTest {
     void setUp() {
         subjectHelper = mock(SubjectIngestionHelper.class);
         facultyHelper = mock(FacultyIngestionHelper.class);
+        structureHelper = mock(AcademicStructureIngestionHelper.class);
         auditRepo = mock(IngestionAuditLogRepository.class);
-        service = new DocumentIngestionServiceImpl(subjectHelper, facultyHelper, auditRepo);
+        service = new DocumentIngestionServiceImpl(subjectHelper, facultyHelper, structureHelper, auditRepo);
     }
 
     @Test
@@ -39,7 +42,7 @@ class DocumentIngestionServiceTest {
         AcademicDocumentIngestionDTO doc = new AcademicDocumentIngestionDTO(
                 "GTU", "2026", "Sem 5", "IT",
                 List.of(new ExtractedSubjectDTO("IT501", "Web Tech", 3, 2, 5, "Lab")),
-                List.of()
+                List.of(), List.of(), List.of(), List.of()
         );
 
         IngestionResultDTO result = service.ingestAcademicDocument(doc, "syllabus.pdf");

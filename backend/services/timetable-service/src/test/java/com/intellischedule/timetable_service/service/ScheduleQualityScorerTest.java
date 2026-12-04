@@ -25,8 +25,15 @@ class ScheduleQualityScorerTest {
         Room r1 = TimetableTestFixture.createRoom(1L, "LH-1", 60);
         Room r2 = TimetableTestFixture.createRoom(2L, "LH-2", 60);
 
-        Timetable t1 = new Timetable(); t1.setFaculty(f1); t1.setTimeSlot(slot); t1.setRoom(r1); t1.setDayOfWeek("Monday");
-        Timetable t2 = new Timetable(); t2.setFaculty(f2); t2.setTimeSlot(slot); t2.setRoom(r2); t2.setDayOfWeek("Monday");
+        Timetable t1 = new Timetable();
+        t1.setFacultyAllocation(TimetableTestFixture.createFacultyAllocation(f1));
+        t1.setTimeSlot(slot);
+        t1.setRoom(r1);
+
+        Timetable t2 = new Timetable();
+        t2.setFacultyAllocation(TimetableTestFixture.createFacultyAllocation(f2));
+        t2.setTimeSlot(slot);
+        t2.setRoom(r2);
 
         ConstraintEvaluationResult res = scorer.evaluate(List.of(t1, t2));
         assertTrue(res.isFeasible());

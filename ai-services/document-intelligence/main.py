@@ -2,6 +2,7 @@ import asyncio
 from fastapi import FastAPI, UploadFile, File, HTTPException
 import pymupdf
 
+from config import settings
 from services.ocr_service import OCRService
 from services.gemini_extractor import GeminiExtractor
 from utils.file_validator import validate_pdf_bytes
@@ -15,9 +16,16 @@ app = FastAPI(
 
 
 ocr_service = OCRService()
-gemini_extractor = GeminiExtractor()
+_gemini_extractor = None
 
-MAX_PAGE_LIMIT = 20
+
+def get_gemini_extractor() -> GeminiExtractor:
+    global _gemini_extractor
+    if _gemini_extractor is None:
+        _gemini_extractor = GeminiExtractor()
+    return _gemini_extractor
+
+MAX_PAGE_LIMIT = settings.max_pdf_pages
 
 
 @app.get("/api/v1/health")
@@ -88,7 +96,7 @@ async def upload_document(
             ocr_used = True
 
         # STEP 4: Gemini Extraction (Offloaded to worker thread)
-        academic_document = await asyncio.to_thread(gemini_extractor.extract, raw_text)
+        academic_document = await asyncio.to_thread(get_gemini_extractor().extract, raw_text)
 
         # STEP 5: Response
         return {

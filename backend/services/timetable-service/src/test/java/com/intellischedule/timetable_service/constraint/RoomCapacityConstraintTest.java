@@ -16,11 +16,12 @@ class RoomCapacityConstraintTest {
     void shouldWarnOnSmallRoomCapacity() {
         Room room = TimetableTestFixture.createRoom(1L, "Lab-3", 25);
         Section sec = new Section();
-        sec.setName("Batch-CS-A");
+        sec.setSectionName("Batch-CS-A");
+        sec.setStudentCount(60);
 
         Timetable t = new Timetable();
         t.setRoom(room);
-        t.setSection(sec);
+        t.setSubjectAllocation(TimetableTestFixture.createSubjectAllocation(sec));
 
         List<String> warnings = constraint.validate(List.of(t));
         assertEquals(1, warnings.size());

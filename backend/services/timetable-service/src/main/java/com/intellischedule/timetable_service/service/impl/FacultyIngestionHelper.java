@@ -6,6 +6,7 @@ import com.intellischedule.timetable_service.repository.FacultyRepository;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
+import java.util.UUID;
 
 @Component
 public class FacultyIngestionHelper {
@@ -17,19 +18,18 @@ public class FacultyIngestionHelper {
     }
 
     public boolean upsertFaculty(ExtractedFacultyDTO dto) {
-        Optional<Faculty> existing = facultyRepository.findByName(dto.facultyName());
+        Optional<Faculty> existing = facultyRepository.findByNameIgnoreCase(dto.facultyName());
         if (existing.isPresent()) {
             Faculty f = existing.get();
             f.setDepartment(dto.department() != null ? dto.department() : "General");
-            f.setMaxHoursPerWeek(dto.maxHoursPerWeek() != null ? dto.maxHoursPerWeek() : 16);
             facultyRepository.save(f);
             return false;
         } else {
             Faculty f = new Faculty();
+            f.setFacultyId("FAC-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase());
             f.setName(dto.facultyName());
-            f.setEmail(dto.email() != null ? dto.email() : dto.facultyName().toLowerCase().replace(" ", ".") + "@college.edu");
             f.setDepartment(dto.department() != null ? dto.department() : "General");
-            f.setMaxHoursPerWeek(dto.maxHoursPerWeek() != null ? dto.maxHoursPerWeek() : 16);
+            f.setAvailableDays("Monday,Tuesday,Wednesday,Thursday,Friday,Saturday");
             facultyRepository.save(f);
             return true;
         }

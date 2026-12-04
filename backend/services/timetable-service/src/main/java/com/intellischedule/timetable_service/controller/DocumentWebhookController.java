@@ -6,8 +6,6 @@ import com.intellischedule.timetable_service.service.DocumentIngestionService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Map;
-
 @RestController
 @RequestMapping("/api/v1/webhooks")
 public class DocumentWebhookController {
@@ -19,12 +17,11 @@ public class DocumentWebhookController {
     }
 
     @PostMapping("/document-intelligence")
-    public ResponseEntity<Map<String, Object>> handleExtractionWebhook(@RequestBody Map<String, Object> payload) {
-        String filename = (String) payload.getOrDefault("filename", "webhook-file.pdf");
-        return ResponseEntity.ok(Map.of(
-                "received", true,
-                "filename", filename,
-                "status", "PROCESSED"
-        ));
+    public ResponseEntity<IngestionResultDTO> handleExtractionWebhook(
+            @RequestBody AcademicDocumentIngestionDTO payload,
+            @RequestParam(required = false, defaultValue = "webhook-upload.pdf") String filename
+    ) {
+        IngestionResultDTO result = ingestionService.ingestAcademicDocument(payload, filename);
+        return ResponseEntity.ok(result);
     }
 }

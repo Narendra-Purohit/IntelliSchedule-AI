@@ -20,12 +20,10 @@ class RoomCollisionConstraintTest {
         Timetable t1 = new Timetable();
         t1.setRoom(room);
         t1.setTimeSlot(slot);
-        t1.setDayOfWeek("Tuesday");
 
         Timetable t2 = new Timetable();
         t2.setRoom(room);
         t2.setTimeSlot(slot);
-        t2.setDayOfWeek("Tuesday");
 
         List<String> violations = constraint.validate(List.of(t1, t2));
         assertEquals(1, violations.size());

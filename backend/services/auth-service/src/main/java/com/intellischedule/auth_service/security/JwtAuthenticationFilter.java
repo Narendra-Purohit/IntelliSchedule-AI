@@ -4,28 +4,21 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-import io.jsonwebtoken.Claims;
-import io.jsonwebtoken.Jwts;
-
 import java.io.IOException;
 import java.util.Collections;
 
 @Component
-public class JwtAuthenticationFilter
-        extends OncePerRequestFilter {
+public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
 
-    public JwtAuthenticationFilter(
-            JwtService jwtService
-    ) {
+    public JwtAuthenticationFilter(JwtService jwtService) {
         this.jwtService = jwtService;
     }
 
@@ -36,37 +29,19 @@ public class JwtAuthenticationFilter
             FilterChain filterChain
     ) throws ServletException, IOException {
 
-        String authHeader =
-                request.getHeader("Authorization");
+        String authHeader = request.getHeader("Authorization");
 
-        if (authHeader == null
-                || !authHeader.startsWith("Bearer ")) {
-
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             filterChain.doFilter(request, response);
             return;
         }
 
-        String token =
-                authHeader.substring(7);
+        String token = authHeader.substring(7);
 
         try {
-
             if (jwtService.isTokenValid(token)) {
-
-                String username =
-                        jwtService.extractUsername(token);
-
-                Claims claims =
-                        Jwts.parser()
-                                .verifyWith(
-                                        getSecretKey()
-                                )
-                                .build()
-                                .parseSignedClaims(token)
-                                .getPayload();
-
-                String role =
-                        claims.get("role", String.class);
+                String username = jwtService.extractUsername(token);
+                String role = jwtService.extractRole(token);
 
                 UsernamePasswordAuthenticationToken authentication =
                         new UsernamePasswordAuthenticationToken(
@@ -74,34 +49,15 @@ public class JwtAuthenticationFilter
                                 null,
                                 role == null
                                         ? Collections.emptyList()
-                                        : Collections.singletonList(
-                                                new SimpleGrantedAuthority(
-                                                        "ROLE_" + role
-                                                )
-                                )
+                                        : Collections.singletonList(new SimpleGrantedAuthority("ROLE_" + role.toUpperCase()))
                         );
 
-                SecurityContextHolder
-                        .getContext()
-                        .setAuthentication(authentication);
+                SecurityContextHolder.getContext().setAuthentication(authentication);
             }
-
         } catch (Exception e) {
-
-            SecurityContextHolder
-                    .clearContext();
+            SecurityContextHolder.clearContext();
         }
 
         filterChain.doFilter(request, response);
-    }
-
-    private javax.crypto.SecretKey getSecretKey() {
-
-        return io.jsonwebtoken.security.Keys.hmacShaKeyFor(
-                "IntelliSchedule-AI-JWT-Secret-Key-2026-Strong"
-                        .getBytes(
-                                java.nio.charset.StandardCharsets.UTF_8
-                        )
-        );
     }
 }

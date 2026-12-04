@@ -1,12 +1,17 @@
 #!/usr/bin/env bash
-echo "Launching IntelliSchedule-AI Services..."
+set -euo pipefail
 
-# Document Intelligence
+echo "Starting IntelliSchedule-AI Microservices..."
+
 (cd ai-services/document-intelligence && uvicorn main:app --port 8000 --reload) &
+(cd ai-services/ai-assistant && uvicorn main:app --port 8001 --reload) &
 
-# Backend services
 for s in api-gateway auth-service timetable-service report-service; do
-    (cd backend/services/$s && ./mvnw spring-boot:run) &
+  echo "Starting $s..."
+  (cd "backend/services/$s" && ./mvnw spring-boot:run) &
 done
 
-echo "Services started in background."
+(cd frontend && python3 -m http.server 5500) &
+
+echo "All services initiated! Frontend: http://localhost:5500 | Gateway: http://localhost:8080"
+wait

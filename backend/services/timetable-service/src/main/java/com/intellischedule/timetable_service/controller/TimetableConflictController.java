@@ -23,7 +23,7 @@ public class TimetableConflictController {
 
     @GetMapping("/conflicts")
     public ResponseEntity<ConstraintEvaluationResult> auditCurrentSchedule() {
-        List<Timetable> schedule = timetableRepository.findAll();
+        List<Timetable> schedule = timetableRepository.findAllDetailed();
         return ResponseEntity.ok(scorer.evaluate(schedule));
     }
 }

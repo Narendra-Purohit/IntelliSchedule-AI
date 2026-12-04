@@ -5,6 +5,8 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.time.Instant;
+
 @Entity
 @Table(
         name = "users",
@@ -39,6 +41,14 @@ public class User {
 
     @Column(nullable = false)
     private String role;
+
+    @JsonIgnore
+    @Column(name = "reset_token")
+    private String resetToken;
+
+    @JsonIgnore
+    @Column(name = "reset_token_expires_at")
+    private Instant resetTokenExpiresAt;
 
     public User() {
     }

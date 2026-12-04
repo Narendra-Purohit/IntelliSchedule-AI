@@ -4,152 +4,161 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>IntelliSchedule-AI — Academic Scheduling Platform</title>
-    <link rel="stylesheet" href="style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/tokens.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
 </head>
 <body>
-    <header class="navbar">
-        <div class="brand">
-            <span class="logo-icon">⚡</span>
-            <span class="logo-text">IntelliSchedule<span class="accent">AI</span></span>
-        </div>
-        <div class="system-status">
-            <span class="pulse-dot"></span>
-            <span>Live Interactive Demo</span>
-        </div>
-        <nav class="nav-links">
-            <a href="#timetable" class="active">Timetable</a>
-            <a href="#upload">Document Intel</a>
-            <a href="#reports">Exports</a>
-        </nav>
-    </header>
+    <!-- Global Toast Banner -->
+    <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
-    <main class="container">
-        <!-- Live Alert Banner -->
-        <div id="alertBanner" class="alert-banner hidden"></div>
-
-        <!-- Hero Header -->
-        <section class="hero-section">
-            <div class="badge-pill">Enterprise Academic AI</div>
-            <h1>Automated Conflict-Free Timetable Engine</h1>
-            <p>Generate, visualize, edit, and export university schedules with real-time heuristic collision prevention.</p>
-        </section>
-
-        <!-- Document Intelligence Card -->
-        <section id="upload" class="glass-card">
-            <div class="card-header">
+    <!-- Authentication Screen -->
+    <section id="authView" class="auth-shell hidden">
+        <div class="auth-card">
+            <div class="auth-brand">
+                <span class="brand-mark">⚡</span>
                 <div>
-                    <h2>📄 Syllabus Document Intelligence</h2>
-                    <p class="subtitle">Upload university course PDF (max 20 pages) for vector text & entity extraction.</p>
-                </div>
-                <span class="badge ai-badge">PyMuPDF Engine</span>
-            </div>
-            <div class="upload-zone">
-                <input type="file" id="pdfFileInput" accept="application/pdf">
-                <button id="uploadBtn" class="btn btn-primary">⚡ Extract Curriculum with AI</button>
-            </div>
-            <div id="uploadStatus" class="status-msg"></div>
-        </section>
-
-        <!-- Master Timetable Card with Drag-and-Drop & Edit Controls -->
-        <section id="timetable" class="glass-card">
-            <div class="card-header">
-                <div>
-                    <h2>🗓️ Master Weekly Academic Timetable</h2>
-                    <div class="drag-tip-badge">💡 <strong>Drag & Drop:</strong> Grab the <strong>⠿ Move handle</strong> on any row and drop onto another row to swap timeslots!</div>
-                </div>
-                <div class="action-buttons">
-                    <button id="generateBtn" class="btn btn-generate">⚡ Run AI Generator</button>
-                    <a href="/api/v1/reports/timetable/pdf" target="_blank" class="btn btn-outline">📥 Download PDF</a>
-                    <a href="/api/v1/reports/timetable/excel" target="_blank" class="btn btn-outline">📊 Download Excel</a>
+                    <h1>IntelliSchedule<span class="accent">AI</span></h1>
+                    <p>Enterprise Academic Scheduling Platform</p>
                 </div>
             </div>
 
-            <!-- Day Filter Pills -->
-            <div class="filter-wrapper">
-                <span class="filter-label">Filter Day:</span>
-                <div class="filter-pills">
-                    <button class="filter-btn active" data-day="ALL">All Days</button>
-                    <button class="filter-btn" data-day="Monday">Monday</button>
-                    <button class="filter-btn" data-day="Tuesday">Tuesday</button>
-                    <button class="filter-btn" data-day="Wednesday">Wednesday</button>
-                    <button class="filter-btn" data-day="Thursday">Thursday</button>
-                    <button class="filter-btn" data-day="Friday">Friday</button>
-                </div>
+            <div class="auth-tabs">
+                <button type="button" class="auth-tab active" data-auth-tab="login">Sign In</button>
+                <button type="button" class="auth-tab" data-auth-tab="register">Create Account</button>
             </div>
 
-            <!-- Responsive Timetable Grid -->
-            <div class="table-container">
-                <table id="timetableGrid">
-                    <thead>
-                        <tr>
-                            <th style="width: 50px; text-align: center;">Move</th>
-                            <th>Day</th>
-                            <th>Time Window</th>
-                            <th>Subject & Code</th>
-                            <th>Faculty Member</th>
-                            <th>Classroom</th>
-                            <th>Cohort</th>
-                            <th class="text-center" style="width: 100px;">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody id="timetableBody">
-                        <tr><td colspan="8" class="text-center">Loading schedule data...</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
-    </main>
-
-    <!-- Interactive Edit Modal Dialog -->
-    <div id="editModal" class="modal-overlay hidden">
-        <div class="modal-card">
-            <div class="modal-header">
-                <h3>✏️ Edit Class Allocation</h3>
-                <button id="closeModalBtn" class="close-x">&times;</button>
-            </div>
-            <div class="modal-body">
-                <input type="hidden" id="editScheduleId">
+            <form id="loginForm" class="auth-form">
                 <div class="form-group">
-                    <label>Course Name & Code</label>
-                    <input type="text" id="editSubjectName" disabled class="input-disabled">
-                </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Day of Week</label>
-                        <select id="editDaySelect" class="form-control">
-                            <option value="Monday">Monday</option>
-                            <option value="Tuesday">Tuesday</option>
-                            <option value="Wednesday">Wednesday</option>
-                            <option value="Thursday">Thursday</option>
-                            <option value="Friday">Friday</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Classroom / Lab</label>
-                        <select id="editRoomSelect" class="form-control">
-                            <option value="LH-101">LH-101 (Lecture Hall)</option>
-                            <option value="LH-102">LH-102 (Lecture Hall)</option>
-                            <option value="LH-103">LH-103 (Lecture Hall)</option>
-                            <option value="LH-104">LH-104 (Lecture Hall)</option>
-                            <option value="Lab-3">Lab-3 (Computer Lab)</option>
-                        </select>
-                    </div>
+                    <label for="loginUsername">Username</label>
+                    <input id="loginUsername" type="text" required autocomplete="username" placeholder="Enter username">
                 </div>
                 <div class="form-group">
-                    <label>Allocated Faculty</label>
-                    <input type="text" id="editFacultyName" class="form-control">
+                    <label for="loginPassword">Password</label>
+                    <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Enter password">
                 </div>
-                <div id="modalConflictAlert" class="conflict-banner hidden"></div>
+                <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+                    <button id="forgotPasswordLink" type="button" class="btn btn-outline btn-sm" style="border:none; padding:4px 0;">Forgot password?</button>
+                </div>
+            </form>
+
+            <form id="forgotForm" class="auth-form hidden">
+                <div class="form-group">
+                    <label for="forgotEmail">Account Email</label>
+                    <input id="forgotEmail" type="email" required placeholder="admin@intellischedule.local">
+                </div>
+                <div id="resetFields" class="hidden">
+                    <div class="form-group">
+                        <label for="resetTokenInput">Reset Code</label>
+                        <input id="resetTokenInput" type="text" placeholder="8-character reset code">
+                    </div>
+                    <div class="form-group">
+                        <label for="resetNewPassword">New Password</label>
+                        <input id="resetNewPassword" type="password" minlength="6" placeholder="min 6 characters">
+                    </div>
+                </div>
+                <button id="forgotSubmitBtn" type="submit" class="btn btn-primary btn-block">Get Reset Code</button>
+                <button id="backToLoginBtn" type="button" class="btn btn-outline btn-block" style="margin-top:8px;">Back to Sign In</button>
+            </form>
+
+            <div style="margin-top:14px; text-align:center;">
+                <div id="googleBtnContainer"></div>
+                <button id="googleFallbackBtn" type="button" class="btn btn-outline btn-block" style="margin-top:8px;">G Continue with Google</button>
             </div>
-            <div class="modal-footer">
-                <button id="cancelModalBtn" class="btn btn-outline">Cancel</button>
-                <button id="saveSlotBtn" class="btn btn-primary">💾 Save Changes</button>
+
+            <form id="registerForm" class="auth-form hidden">
+                <div class="form-group">
+                    <label for="regUsername">Username</label>
+                    <input id="regUsername" type="text" required minlength="3" placeholder="min 3 characters">
+                </div>
+                <div class="form-group">
+                    <label for="regEmail">Email</label>
+                    <input id="regEmail" type="email" required placeholder="you@university.edu">
+                </div>
+                <div class="form-group">
+                    <label for="regPassword">Password</label>
+                    <input id="regPassword" type="password" required minlength="6" placeholder="min 6 characters">
+                </div>
+                <p class="hint-text">New public accounts are created with <strong>STUDENT</strong> access.</p>
+                <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Main Authenticated Application Shell -->
+    <div id="appShell" class="app-shell hidden">
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <span class="brand-mark">⚡</span>
+                <span class="brand-title">IntelliSchedule<span class="accent">AI</span></span>
             </div>
+
+            <nav class="sidebar-nav" id="sidebarNav">
+                <a href="#dashboard" class="nav-item active" data-route="dashboard">📊 Dashboard</a>
+                <a href="#timetable" class="nav-item" data-route="timetable">🗓️ Master Timetable</a>
+                <a href="#academics" class="nav-item admin-only" data-route="academics">🏛️ Academic Setup</a>
+                <a href="#documents" class="nav-item admin-only" data-route="documents">📄 Document Intel</a>
+                <a href="#reports" class="nav-item" data-route="reports">📥 Reports &amp; Exports</a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-chip">
+                    <div class="user-avatar" id="userAvatar">U</div>
+                    <div class="user-meta">
+                        <strong id="userDisplayName">User</strong>
+                        <span id="userRoleBadge" class="role-badge">STUDENT</span>
+                    </div>
+                </div>
+                <button id="logoutBtn" type="button" class="btn btn-outline btn-sm btn-block">Sign Out</button>
+            </div>
+        </aside>
+
+        <div class="main-column">
+            <header class="topbar">
+                <h2 id="pageTitle">Dashboard</h2>
+                <div class="topbar-actions">
+                    <span id="gatewayStatusPill" class="status-pill"><span id="gatewayStatusDot" class="pulse-dot"></span> <span id="gatewayStatusText">Checking Gateway...</span></span>
+                    <button id="toggleAssistantBtn" type="button" class="btn btn-primary btn-sm">🤖 AI Assistant</button>
+                </div>
+            </header>
+
+            <main id="viewOutlet" class="view-outlet"></main>
         </div>
     </div>
 
-    <script src="app.js"></script>
+    <!-- Reusable Modal Container -->
+    <div id="modalOverlay" class="modal-overlay hidden">
+        <div class="modal-card" role="dialog" aria-modal="true">
+            <div class="modal-header">
+                <h3 id="modalTitle">Edit</h3>
+                <button id="modalCloseBtn" type="button" class="icon-btn">&times;</button>
+            </div>
+            <div id="modalBody" class="modal-body"></div>
+            <div id="modalFooter" class="modal-footer"></div>
+        </div>
+    </div>
+
+    <!-- Floating AI Assistant Drawer -->
+    <aside id="assistantDrawer" class="assistant-drawer hidden" aria-label="AI Scheduling Assistant">
+        <div class="assistant-header">
+            <div>
+                <strong>🤖 IntelliSchedule Assistant</strong>
+                <small>Powered by Gemini</small>
+            </div>
+            <button id="closeAssistantBtn" type="button" class="icon-btn">&times;</button>
+        </div>
+        <div id="assistantMessages" class="assistant-messages">
+            <div class="chat-msg bot">Ask me about class timings, room availability, or faculty schedules.</div>
+        </div>
+        <form id="assistantForm" class="assistant-input-row">
+            <input id="assistantInput" type="text" placeholder="Ask about your timetable..." required>
+            <button type="submit" class="btn btn-primary btn-sm">Send</button>
+        </form>
+    </aside>
+
+    <script type="module" src="js/main.js"></script>
 </body>
 </html>

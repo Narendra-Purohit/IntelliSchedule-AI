@@ -26,8 +26,10 @@ public class MaxDailyWorkloadConstraint implements TimetableConstraint {
         Map<String, Integer> counts = new HashMap<>();
 
         for (Timetable t : schedule) {
-            if (t.getFaculty() == null) continue;
-            String key = t.getDayOfWeek() + ":" + t.getFaculty().getId();
+            var faculty = t.getFacultyAllocation() != null ? t.getFacultyAllocation().getFaculty() : null;
+            var ts = t.getTimeSlot();
+            if (faculty == null || ts == null) continue;
+            String key = ts.getDayOfWeek() + ":" + faculty.getId();
             counts.put(key, counts.getOrDefault(key, 0) + 1);
         }
 

@@ -6,5 +6,17 @@ public record ExtractedSubjectDTO(
     Integer theoryHoursPerWeek,
     Integer practicalHoursPerWeek,
     Integer credits,
-    String preferredRoomType
-) {}
+    String preferredRoomType,
+    String facultyName
+) {
+    public ExtractedSubjectDTO(
+        String subjectCode,
+        String subjectName,
+        Integer theoryHoursPerWeek,
+        Integer practicalHoursPerWeek,
+        Integer credits,
+        String preferredRoomType
+    ) {
+        this(subjectCode, subjectName, theoryHoursPerWeek, practicalHoursPerWeek, credits, preferredRoomType, null);
+    }
+}

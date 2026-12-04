@@ -8,5 +8,10 @@ public record IngestionResultDTO(
     int subjectsUpdated,
     int facultyImported,
     int facultyUpdated,
+    int programsImported,
+    int semestersImported,
+    int sectionsImported,
+    int roomsImported,
+    int timeSlotsImported,
     List<String> warnings
 ) {}

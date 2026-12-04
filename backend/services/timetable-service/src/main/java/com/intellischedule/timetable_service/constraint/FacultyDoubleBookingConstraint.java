@@ -24,11 +24,13 @@ public class FacultyDoubleBookingConstraint implements TimetableConstraint {
         Map<String, Timetable> seen = new HashMap<>();
 
         for (Timetable t : schedule) {
-            if (t.getFaculty() == null || t.getTimeSlot() == null) continue;
-            String key = t.getDayOfWeek() + ":" + t.getTimeSlot().getId() + ":" + t.getFaculty().getId();
+            var faculty = t.getFacultyAllocation() != null ? t.getFacultyAllocation().getFaculty() : null;
+            var ts = t.getTimeSlot();
+            if (faculty == null || ts == null) continue;
+            String key = ts.getDayOfWeek() + ":" + ts.getId() + ":" + faculty.getId();
             if (seen.containsKey(key)) {
                 violations.add(String.format("Faculty '%s' double-booked on %s at slot %s",
-                        t.getFaculty().getName(), t.getDayOfWeek(), t.getTimeSlot().getStartTime()));
+                        faculty.getName(), ts.getDayOfWeek(), ts.getStartTime()));
             } else {
                 seen.put(key, t);
             }

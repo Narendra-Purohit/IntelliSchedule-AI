@@ -1,5 +1,7 @@
 package com.intellischedule.report_service.cache;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
@@ -11,11 +13,28 @@ public class ReportBinaryCache {
 
     private record CacheEntry(byte[] data, Instant expiresAt) {}
 
+    private static final int MAX_ENTRIES = 100;
     private final Map<String, CacheEntry> store = new ConcurrentHashMap<>();
-    private static final long DEFAULT_TTL_SECONDS = 300;
+    private final long ttlSeconds;
+
+    public ReportBinaryCache() {
+        this(300);
+    }
+
+    @Autowired
+    public ReportBinaryCache(@Value("${reports.cache.ttl-seconds:600}") long ttlSeconds) {
+        this.ttlSeconds = ttlSeconds > 0 ? ttlSeconds : 300;
+    }
 
     public void put(String key, byte[] data) {
-        store.put(key, new CacheEntry(data, Instant.now().plusSeconds(DEFAULT_TTL_SECONDS)));
+        if (store.size() >= MAX_ENTRIES) {
+            Instant now = Instant.now();
+            store.entrySet().removeIf(e -> !now.isBefore(e.getValue().expiresAt()));
+            if (store.size() >= MAX_ENTRIES) {
+                store.clear();
+            }
+        }
+        store.put(key, new CacheEntry(data, Instant.now().plusSeconds(ttlSeconds)));
     }
 
     public byte[] get(String key) {

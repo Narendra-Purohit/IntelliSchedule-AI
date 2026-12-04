@@ -15,17 +15,16 @@ class FacultyDoubleBookingConstraintTest {
     @Test
     void shouldDetectFacultyDoubleBooking() {
         Faculty fac = TimetableTestFixture.createFaculty(1L, "Dr. Smith");
+        FacultyAllocation fa = TimetableTestFixture.createFacultyAllocation(fac);
         TimeSlot slot = TimetableTestFixture.createSlot(10L, "Monday", "09:00", "10:00");
 
         Timetable t1 = new Timetable();
-        t1.setFaculty(fac);
+        t1.setFacultyAllocation(fa);
         t1.setTimeSlot(slot);
-        t1.setDayOfWeek("Monday");
 
         Timetable t2 = new Timetable();
-        t2.setFaculty(fac);
+        t2.setFacultyAllocation(fa);
         t2.setTimeSlot(slot);
-        t2.setDayOfWeek("Monday");
 
         List<String> violations = constraint.validate(List.of(t1, t2));
         assertEquals(1, violations.size());

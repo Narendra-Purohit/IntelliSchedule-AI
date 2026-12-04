@@ -24,11 +24,13 @@ public class RoomCollisionConstraint implements TimetableConstraint {
         Map<String, Timetable> seen = new HashMap<>();
 
         for (Timetable t : schedule) {
-            if (t.getRoom() == null || t.getTimeSlot() == null) continue;
-            String key = t.getDayOfWeek() + ":" + t.getTimeSlot().getId() + ":" + t.getRoom().getId();
+            var room = t.getRoom();
+            var ts = t.getTimeSlot();
+            if (room == null || ts == null) continue;
+            String key = ts.getDayOfWeek() + ":" + ts.getId() + ":" + room.getId();
             if (seen.containsKey(key)) {
                 violations.add(String.format("Room '%s' occupied simultaneously on %s at slot %s",
-                        t.getRoom().getRoomNumber(), t.getDayOfWeek(), t.getTimeSlot().getStartTime()));
+                        room.getRoomNumber(), ts.getDayOfWeek(), ts.getStartTime()));
             } else {
                 seen.put(key, t);
             }

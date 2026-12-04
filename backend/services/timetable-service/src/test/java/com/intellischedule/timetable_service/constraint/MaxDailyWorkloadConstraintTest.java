@@ -16,12 +16,13 @@ class MaxDailyWorkloadConstraintTest {
     @Test
     void shouldWarnWhenFacultyHasMoreThanFourClassesInOneDay() {
         Faculty fac = TimetableTestFixture.createFaculty(5L, "Dr. Mehta");
+        FacultyAllocation fa = TimetableTestFixture.createFacultyAllocation(fac);
         List<Timetable> schedule = new ArrayList<>();
 
         for (int i = 1; i <= 5; i++) {
             Timetable t = new Timetable();
-            t.setFaculty(fac);
-            t.setDayOfWeek("Wednesday");
+            t.setFacultyAllocation(fa);
+            t.setTimeSlot(TimetableTestFixture.createSlot((long) i, "Wednesday", "09:00", "10:00"));
             schedule.add(t);
         }
 
