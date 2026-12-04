@@ -86,3 +86,11 @@ Ensure MySQL is running with databases `intelligent_timetable` and `intellisched
 - **Linux / macOS:** `./scripts/start-all.sh`
 
 Open the web UI at **http://localhost:5500** (API Gateway at **http://localhost:8080**).
+
+---
+
+## ☁️ Cloud Deployment (Vercel + Render)
+
+- **Frontend (Vercel):** Set Root Directory to `frontend` (configured via [vercel.json](frontend/vercel.json)) and point `<meta name="api-base">` in [index.html](frontend/index.html) to your Render API Gateway URL.
+- **Backend & AI Services (Render):** Deploy all 6 services using [render.yaml](render.yaml).
+- Full step-by-step instructions: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
