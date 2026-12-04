@@ -25,10 +25,10 @@ jobs:
           cd ai-services/document-intelligence
           pip install -r requirements.txt
           ruff check .
-          pytest tests/ -v
+          python -m pytest tests/ -v
       - name: Lint and test AI Assistant
         run: |
           cd ai-services/ai-assistant
           pip install -r requirements.txt
           ruff check .
-          pytest tests/ -v
+          python -m pytest tests/ -v

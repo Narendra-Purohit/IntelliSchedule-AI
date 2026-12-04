@@ -23,6 +23,7 @@ jobs:
           for s in api-gateway auth-service timetable-service report-service; do
             echo "Testing $s..."
             cd backend/services/$s
+            chmod +x mvnw
             ./mvnw test
             cd ../../..
           done
