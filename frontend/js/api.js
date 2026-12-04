@@ -1,9 +1,12 @@
+const META_API_BASE = document.querySelector('meta[name="api-base"]')?.getAttribute('content')?.trim();
 const DEFAULT_BASE =
-    window.location.port === '5500' && window.location.hostname === 'localhost'
+    window.__API_BASE__ ||
+    (META_API_BASE || null) ||
+    (window.location.port === '5500' && window.location.hostname === 'localhost'
         ? 'http://localhost:8080/api/v1'
         : window.location.port === '5500' && window.location.hostname === '127.0.0.1'
             ? 'http://127.0.0.1:8080/api/v1'
-            : '/api/v1';
+            : '/api/v1');
 
 export const API_BASE = localStorage.getItem('apiBase') || DEFAULT_BASE;
 
